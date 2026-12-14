@@ -1,0 +1,105 @@
+{
+  "realm": "inventory",
+  "enabled": true,
+  "displayName": "Inventory & Warehouse Management",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "Administrator", "description": "Full access across all warehouses, products, and access policies." },
+      { "name": "WarehouseManager", "description": "Manage stock, adjustments, reversals, and transfers for assigned warehouses." },
+      { "name": "InventoryOperator", "description": "Perform stock-in, stock-out, and initiate transfers for assigned warehouses." },
+      { "name": "Viewer", "description": "Read-only access to products, stock, movements, and reports for assigned warehouses." }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "inventory-api",
+      "name": "Inventory Backend API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "bearerOnly": true,
+      "standardFlowEnabled": false
+    },
+    {
+      "clientId": "inventory-web",
+      "name": "Inventory React Frontend",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://localhost:3000"
+      ],
+      "protocolMappers": [
+        {
+          "name": "inventory-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "inventory-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "admin@inventory.local",
+      "firstName": "System",
+      "lastName": "Admin",
+      "credentials": [
+        { "type": "password", "value": "Admin123!", "temporary": false }
+      ],
+      "realmRoles": ["Administrator"]
+    },
+    {
+      "username": "manager-a",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "manager-a@inventory.local",
+      "firstName": "Warehouse",
+      "lastName": "Manager",
+      "credentials": [
+        { "type": "password", "value": "Manager123!", "temporary": false }
+      ],
+      "realmRoles": ["WarehouseManager"]
+    },
+    {
+      "username": "operator-a",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "operator-a@inventory.local",
+      "firstName": "Inventory",
+      "lastName": "Operator",
+      "credentials": [
+        { "type": "password", "value": "Operator123!", "temporary": false }
+      ],
+      "realmRoles": ["InventoryOperator"]
+    },
+    {
+      "username": "viewer-a",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "viewer-a@inventory.local",
+      "firstName": "ReadOnly",
+      "lastName": "Viewer",
+      "credentials": [
+        { "type": "password", "value": "Viewer123!", "temporary": false }
+      ],
+      "realmRoles": ["Viewer"]
+    }
+  ]
+}
