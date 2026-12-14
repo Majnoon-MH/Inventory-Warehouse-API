@@ -1,0 +1,75 @@
+name: CI — Build, Test & Security Check
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  backend:
+    name: Backend (.NET 10 + SQL Server Integration Tests)
+    runs-on: ubuntu-latest
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "CiStrongPassword123!"
+          MSSQL_PID: "Express"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P CiStrongPassword123! -C -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore InventoryWarehouse.sln
+
+      - name: Build solution
+        run: dotnet build InventoryWarehouse.sln --no-restore --configuration Release
+
+      - name: Check vulnerable NuGet packages
+        run: dotnet list InventoryWarehouse.sln package --vulnerable --include-transitive
+
+      - name: Run Unit Tests
+        run: dotnet test tests/Inventory.UnitTests/Inventory.UnitTests.csproj --no-build --configuration Release --verbosity normal
+
+      - name: Run Integration Tests (API Security + Real SQL Server)
+        env:
+          TEST_SQLSERVER_CONNECTION: "Server=localhost,1433;Database=InventoryWarehouseTestDb;User Id=sa;Password=CiStrongPassword123!;TrustServerCertificate=True;"
+        run: dotnet test tests/Inventory.IntegrationTests/Inventory.IntegrationTests.csproj --no-build --configuration Release --verbosity normal
+
+  frontend:
+    name: Frontend (React + TypeScript Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck & Production Build
+        run: npm run build
