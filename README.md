@@ -1,9 +1,17 @@
 # Inventory & Warehouse Management System (`inventory-warehouse-api`)
-
+![CI](https://github.com/Majnoon-MH/Inventory-Warehouse-API/actions/workflows/ci.yml/badge.svg)
 A reliable, ledger-backed **Inventory & Warehouse Management System** built with **.NET 10**, **ASP.NET Core Web API**, **Entity Framework Core 10**, **SQL Server**, **Keycloak (OIDC / OAuth 2.0)**, and a **React + TypeScript** management dashboard.
 
 ---
+## Screenshots
 
+### Dashboard & Low-Stock Overview
+![Inventory Dashboard](docs/screenshots/dashboard.png)
+
+### Immutable Inventory Ledger & Reconciliation
+![Immutable Inventory Ledger](docs/screenshots/ledger.png)
+
+---
 ## Core Engineering Highlights
 
 - **Immutable Inventory Ledger + Materialized Balances:** Stock is never blindly overwritten. Every operation (`StockIn`, `StockOut`, `Adjustment`, `TransferOut`, `TransferIn`, `Reversal`) appends an immutable `InventoryMovements` record and updates `StockBalances` inside the same SQL Server transaction ([ADR-0002](docs/decisions/0002-ledger-plus-materialized-stock-balance.md)).
