@@ -25,6 +25,9 @@ public sealed class SqlServerFactAttribute : FactAttribute
 
 public static class SqlServerTestHelper
 {
+    private static readonly SemaphoreSlim MigrationLock = new(1, 1);
+    private static bool _migrated;
+
     public static string? GetConnectionString()
         => Environment.GetEnvironmentVariable("TEST_SQLSERVER_CONNECTION");
 
@@ -35,7 +38,24 @@ public static class SqlServerTestHelper
             .Options;
 
         var db = new AppDbContext(options);
-        await db.Database.MigrateAsync();
+
+        if (!_migrated)
+        {
+            await MigrationLock.WaitAsync();
+            try
+            {
+                if (!_migrated)
+                {
+                    await db.Database.MigrateAsync();
+                    _migrated = true;
+                }
+            }
+            finally
+            {
+                MigrationLock.Release();
+            }
+        }
+
         return db;
     }
 }
